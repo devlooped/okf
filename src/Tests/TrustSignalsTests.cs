@@ -92,7 +92,7 @@ public class TrustSignalsTests
     {
         var at = DateTimeOffset.Parse("2026-08-13T12:00:00Z");
         var ev = TrustSignals.GraphProducer(at);
-        Assert.Equal("okf/0.2", ev.By);
+        Assert.Equal("okf/0.3", ev.By);
         Assert.Equal(at, ev.At);
     }
 

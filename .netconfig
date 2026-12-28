@@ -143,7 +143,7 @@
 	etag = aed711a45e051edfddfcb76d9f8021d30f9817c342cfe8d1cc38f2af37b47aa8
 	weak
 [file "src/Google/SPEC.md"]
-	url = https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md
-	sha = 62432a095456147ee71e70ac6e4dc0d2dea3ac30
-	etag = 74c721d4544f0310bc27cc0c7db1a1b8ed6ad8ae43c7b59b8d1117537c8da944
+	url = https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
+	sha = 527e81aff55992be21507e97004286789126f88c
+	etag = 4db76e7552ff588680c048cff4df8aa4b12f075e0dc39da486933ebcfa9ea581
 	weak
