@@ -25,6 +25,25 @@
     <PublishAot>false</PublishAot>
     <StripSymbols>false</StripSymbols>
   </PropertyGroup>
+
+  <!-- SDK 11 Native AOT tool packaging keeps only host-buildable RIDs, which
+       drops the framework-dependent `any` fallback. CI packs the pointer with
+       RuntimeIdentifiers=any, so that filtered list is empty and the SDK still
+       starts an inner Pack with RuntimeIdentifier unset. That inner pack
+       re-enters _CreateRIDSpecificToolPackages and fails with MSB4006.
+       `any` is never AOT; keep it on the RID-specific pack list.
+       SDK 10 skips RID-specific tool packs when PublishAot=true, so this is a
+       no-op there. See https://github.com/dotnet/sdk/pull/55250. -->
+  <Target Name="IncludeAnyRidInToolPackageRuntimeIdentifiersToPack"
+          BeforeTargets="_CreateRIDSpecificToolPackages"
+          Condition="'$(RuntimeIdentifier)' == '' and '$(PackAsTool)' == 'true'">
+    <ItemGroup>
+      <_OkfExistingAnyToolRid Include="@(ToolPackageRuntimeIdentifiersToPack)" Condition="'%(Identity)' == 'any'" />
+      <ToolPackageRuntimeIdentifiersToPack Include="any"
+                                          Condition="'@(_OkfExistingAnyToolRid)' == ''
+                                                     and $([System.String]::Concat(';', '$(RuntimeIdentifiers)', ';', '$(ToolPackageRuntimeIdentifiers)', ';').Contains(';any;'))" />
+    </ItemGroup>
+  </Target>
   <ItemGroup>
     <InternalsVisibleTo Include="Tests" />
   </ItemGroup>

@@ -65,6 +65,7 @@ public class PublishWorkflowTests
         Assert.Contains("<PublishAot>true</PublishAot>", project);
         Assert.Contains("<PublishAot>false</PublishAot>", project);
         Assert.Contains("RuntimeIdentifier)' == 'any'", project);
+        Assert.Contains("IncludeAnyRidInToolPackageRuntimeIdentifiersToPack", project);
         Assert.DoesNotContain("NuGetizer", project);
 
         foreach (var rid in new[]
