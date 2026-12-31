@@ -26,24 +26,18 @@
     <StripSymbols>false</StripSymbols>
   </PropertyGroup>
 
-  <!-- SDK 11 Native AOT tool packaging keeps only host-buildable RIDs, which
-       drops the framework-dependent `any` fallback. CI packs the pointer with
-       RuntimeIdentifiers=any, so that filtered list is empty and the SDK still
-       starts an inner Pack with RuntimeIdentifier unset. That inner pack
-       re-enters _CreateRIDSpecificToolPackages and fails with MSB4006.
-       `any` is never AOT; keep it on the RID-specific pack list.
-       SDK 10 skips RID-specific tool packs when PublishAot=true, so this is a
-       no-op there. See https://github.com/dotnet/sdk/pull/55250. -->
-  <Target Name="IncludeAnyRidInToolPackageRuntimeIdentifiersToPack"
-          BeforeTargets="_CreateRIDSpecificToolPackages"
-          Condition="'$(RuntimeIdentifier)' == '' and '$(PackAsTool)' == 'true'">
+  <!-- SDK 11+ filters out any for AOT, leaving CI with an empty RID and a
+       recursive Pack (MSB4006). Build only the fallback with the pointer.
+       The release matrix builds each native package on its own runner. -->
+  <Target Name="PackToolFallback" BeforeTargets="ComputeToolPackageRuntimeIdentifiersToPack"
+          Condition="'$(RuntimeIdentifier)' == '' and '@(ToolPackageRuntimeIdentifiersToPack)' == ''">
     <ItemGroup>
-      <_OkfExistingAnyToolRid Include="@(ToolPackageRuntimeIdentifiersToPack)" Condition="'%(Identity)' == 'any'" />
-      <ToolPackageRuntimeIdentifiersToPack Include="any"
-                                          Condition="'@(_OkfExistingAnyToolRid)' == ''
-                                                     and $([System.String]::Concat(';', '$(RuntimeIdentifiers)', ';', '$(ToolPackageRuntimeIdentifiers)', ';').Contains(';any;'))" />
+      <_OkfToolRids Include="$(ToolPackageRuntimeIdentifiers)" />
+      <_OkfToolRids Include="$(RuntimeIdentifiers)" Condition="'$(ToolPackageRuntimeIdentifiers)' == ''" />
+      <ToolPackageRuntimeIdentifiersToPack Include="@(_OkfToolRids)" Condition="'%(Identity)' == 'any'" />
     </ItemGroup>
   </Target>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Tests" />
   </ItemGroup>
