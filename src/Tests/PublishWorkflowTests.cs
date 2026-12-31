@@ -1,3 +1,7 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Xml.Linq;
+
 namespace Tests;
 
 public class PublishWorkflowTests
@@ -74,6 +78,45 @@ public class PublishWorkflowTests
         })
         {
             Assert.Contains(rid, project);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Pointer_advertises_requested_packages_without_building_natives(bool ci)
+    {
+        var project = FindRepoFile("src", "okf", "okf.csproj");
+        var output = Directory.CreateTempSubdirectory("okf-pack-");
+        try
+        {
+            var start = new ProcessStartInfo("dotnet")
+            {
+                ArgumentList = { "pack", project, "--no-restore", "--output", output.FullName },
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+            if (ci)
+                start.ArgumentList.Add("-p:RuntimeIdentifiers=any");
+
+            using var pack = Process.Start(start)!;
+            var stdout = pack.StandardOutput.ReadToEndAsync();
+            var stderr = pack.StandardError.ReadToEndAsync();
+            await pack.WaitForExitAsync();
+            Assert.True(pack.ExitCode == 0, await stdout + await stderr);
+
+            // SDK 10 builds the fallback separately. SDK 11+ also builds it with the pointer.
+            var pointer = Assert.Single(output.GetFiles("*.nupkg"), file => !file.Name.StartsWith("okf.any.", StringComparison.Ordinal));
+            using var package = ZipFile.OpenRead(pointer.FullName);
+            var settings = Assert.Single(package.Entries, entry => entry.FullName.StartsWith("tools/", StringComparison.Ordinal));
+            using var stream = settings.Open();
+            var ids = XDocument.Load(stream).Descendants("RuntimeIdentifierPackage").Select(e => (string?)e.Attribute("Id"));
+            var expected = ci ? new[] { "okf.any" } : ExpectedMatrix.Select(p => "okf." + p.Rid).Append("okf.any");
+            Assert.Equal(expected.Order(), ids.Order());
+        }
+        finally
+        {
+            output.Delete(true);
         }
     }
 

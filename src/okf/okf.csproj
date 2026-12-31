@@ -25,6 +25,19 @@
     <PublishAot>false</PublishAot>
     <StripSymbols>false</StripSymbols>
   </PropertyGroup>
+
+  <!-- SDK 11+ filters out any for AOT, leaving CI with an empty RID and a
+       recursive Pack (MSB4006). Build only the fallback with the pointer.
+       The release matrix builds each native package on its own runner. -->
+  <Target Name="PackToolFallback" BeforeTargets="ComputeToolPackageRuntimeIdentifiersToPack"
+          Condition="'$(RuntimeIdentifier)' == '' and '@(ToolPackageRuntimeIdentifiersToPack)' == ''">
+    <ItemGroup>
+      <_OkfToolRids Include="$(ToolPackageRuntimeIdentifiers)" />
+      <_OkfToolRids Include="$(RuntimeIdentifiers)" Condition="'$(ToolPackageRuntimeIdentifiers)' == ''" />
+      <ToolPackageRuntimeIdentifiersToPack Include="@(_OkfToolRids)" Condition="'%(Identity)' == 'any'" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Tests" />
   </ItemGroup>
