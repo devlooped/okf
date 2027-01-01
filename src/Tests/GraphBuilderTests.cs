@@ -393,7 +393,7 @@ public class GraphBuilderTests
                 """);
 
             var graph = GraphBuilder.Build(bundlePath);
-            Assert.Equal("okf/0.2", graph.Generated!.By);
+            Assert.Equal("okf/0.3", graph.Generated!.By);
             Assert.Equal(graph.Timestamp, graph.Generated.At);
 
             var revenue = graph.Nodes.First(n => n.Id == "revenue");
@@ -642,11 +642,11 @@ public class GraphBuilderTests
         Assert.Equal(GraphSchema.Url, schema.GetString());
 
         Assert.True(root.TryGetProperty("version", out var v));
-        Assert.Equal("0.2", v.GetString());
+        Assert.Equal("0.3", v.GetString());
 
         Assert.True(root.TryGetProperty("timestamp", out _));
         Assert.True(root.TryGetProperty("generated", out var generated));
-        Assert.Equal("okf/0.2", generated.GetProperty("by").GetString());
+        Assert.Equal("okf/0.3", generated.GetProperty("by").GetString());
         Assert.True(generated.TryGetProperty("at", out _));
         Assert.False(root.TryGetProperty("bundle", out _));  // no -p properties provided, so bundle is omitted
 
@@ -760,7 +760,7 @@ public class GraphBuilderTests
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
             Assert.Equal(GraphSchema.Url, root.GetProperty("$schema").GetString());
-            Assert.Equal("0.2", root.GetProperty("version").GetString());
+            Assert.Equal("0.3", root.GetProperty("version").GetString());
             Assert.Equal(2, root.GetProperty("nodes").GetArrayLength());
             Assert.Equal(1, root.GetProperty("edges").GetArrayLength());
         }

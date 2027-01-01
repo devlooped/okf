@@ -7,12 +7,15 @@ public class OkfSpecTests
     [Fact]
     public void Latest_spec_matches_repo_file()
     {
-        var latest = File.ReadAllText(FindRepoFile("specs", "okf-0.2.md"));
+        var latest = File.ReadAllText(FindRepoFile("specs", "okf-0.3.md"));
         var v01 = File.ReadAllText(FindRepoFile("specs", "okf-0.1.md"));
+        var v02 = File.ReadAllText(FindRepoFile("specs", "okf-0.2.md"));
         Assert.Equal(Normalize(latest), Normalize(OkfSpec.Markdown));
         Assert.Equal(OkfSpec.Markdown, OkfSpec.Get("latest"));
-        Assert.Equal(OkfSpec.Markdown, OkfSpec.Get("0.2"));
-        Assert.Equal(OkfSpec.Markdown, OkfSpec.Get("v0.2"));
+        Assert.Equal(OkfSpec.Markdown, OkfSpec.Get("0.3"));
+        Assert.Equal(OkfSpec.Markdown, OkfSpec.Get("v0.3"));
+        Assert.Equal(Normalize(v02), Normalize(OkfSpec.Get("0.2")));
+        Assert.Equal(Normalize(v02), Normalize(OkfSpec.Get("v0.2")));
         Assert.Equal(Normalize(v01), Normalize(OkfSpec.Get("0.1")));
         Assert.Equal(Normalize(v01), Normalize(OkfSpec.Get("v0.1")));
     }
@@ -25,7 +28,7 @@ public class OkfSpecTests
 
         try
         {
-            OkfSpec.Write(path, "0.2");
+            OkfSpec.Write(path, "0.3");
             Assert.Equal(Normalize(OkfSpec.Markdown), Normalize(File.ReadAllText(path)));
         }
         finally

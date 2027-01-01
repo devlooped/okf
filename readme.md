@@ -148,22 +148,23 @@ dnx okf graph samples/the-law --js -o samples/the-law/okf.js
 ### Graph schema
 
 The JSON Schema for this format is published at
-[https://www.schemastore.org/okf-0.2.json](https://www.schemastore.org/okf-0.2.json)
-(also in-repo at [`schemas/okf-0.2.json`](schemas/okf-0.2.json); v0.1 remains
-at [`schemas/okf-0.1.json`](schemas/okf-0.1.json), and both are bundled
+[https://www.schemastore.org/okf-0.3.json](https://www.schemastore.org/okf-0.3.json)
+(also in-repo at [`schemas/okf-0.3.json`](schemas/okf-0.3.json); v0.1 and v0.2 remain
+at [`schemas/okf-0.1.json`](schemas/okf-0.1.json) and
+[`schemas/okf-0.2.json`](schemas/okf-0.2.json), and all three are bundled
 with the tool — see [`schema`](#schema)). The OKF spec is bundled the same
 way — see [`spec`](#spec). Editors that support SchemaStore pick it up when a
 graph file includes `"$schema"` pointing at that URL — `okf graph` and
 `okf view` write that annotation automatically. Both `schema` and `spec`
-accept `-v` / `--version` (`latest` is currently `0.2`).
+accept `-v` / `--version` (`latest` is currently `0.3`).
 
 Top-level shape:
 
 ```json
 {
-  "$schema": "https://www.schemastore.org/okf-0.2.json",
-  "version": "0.2",
-  "generated": { "by": "okf/0.2", "at": "2026-07-10T05:21:13.1336661+00:00" },
+  "$schema": "https://www.schemastore.org/okf-0.3.json",
+  "version": "0.3",
+  "generated": { "by": "okf/0.3", "at": "2026-07-10T05:21:13.1336661+00:00" },
   "timestamp": "2026-07-10T05:21:13.1336661+00:00",
   "nav": { },
   "nodes": [ ],
@@ -175,7 +176,7 @@ Top-level shape:
 | Field | When present | Description |
 |-------|--------------|-------------|
 | `$schema` | always | SchemaStore URL for this graph format |
-| `version` | always | Graph format version (`0.2`) |
+| `version` | always | Graph format version (`0.3`) |
 | `generated` | always | `{ by: "okf/<format version>", at }` — who produced the graph file |
 | `timestamp` | always | Generation time (same instant as `generated.at`) |
 | `nodes` | always | Concept nodes (one per concept `.md`) |
@@ -203,6 +204,7 @@ Each concept becomes a node. Concept **id** is the path within the bundle withou
 | `verified` | frontmatter | Normalized list of `{ by, at }` confirmations |
 | `sources` | frontmatter or `# Citations` | Provenance entries |
 | `status` | frontmatter | `draft` / `stable` / `deprecated` (omitted if absent) |
+| `supersededBy` | `superseded_by` | Replacement concept path when deprecated |
 | `staleAfter` | `stale_after` | Absolute freshness date |
 | `stale` | derived | Present only when `staleAfter` is set |
 | `trustTier` | derived | `unverified` / `machine-confirmed` / `human-reviewed` |
@@ -217,9 +219,9 @@ Plus any other frontmatter keys are preserved as extension data on the node.
 
 ```json
 {
-  "$schema": "https://www.schemastore.org/okf-0.2.json",
-  "version": "0.2",
-  "generated": { "by": "okf/0.2", "at": "2026-07-10T05:21:13.1336661+00:00" },
+  "$schema": "https://www.schemastore.org/okf-0.3.json",
+  "version": "0.3",
+  "generated": { "by": "okf/0.3", "at": "2026-07-10T05:21:13.1336661+00:00" },
   "timestamp": "2026-07-10T05:21:13.1336661+00:00",
   "nodes": [
     {
@@ -357,11 +359,12 @@ Index-driven tree used by `view`. Node kinds:
 ## `schema`
 
 Write a bundled OKF graph JSON Schema (the same documents published on SchemaStore)
-to stdout, or to a file. Default version is `latest` (currently `0.2`).
+to stdout, or to a file. Default version is `latest` (currently `0.3`).
 
 ```bash
 dnx okf schema
-dnx okf -- schema -v 0.2
+dnx okf -- schema -v 0.3
+dnx okf -- schema -v 0.2 -o okf-0.2.json
 dnx okf -- schema -v 0.1 -o okf-0.1.json
 ```
 
@@ -379,7 +382,7 @@ Write a bundled OKF specification to stdout, or to a file. Same version flag as
 
 ```bash
 dnx okf spec
-dnx okf -- spec -v 0.2 -o SPEC.md
+dnx okf -- spec -v 0.3 -o SPEC.md
 ```
 
 | Argument / option | Description |

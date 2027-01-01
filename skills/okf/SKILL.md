@@ -37,7 +37,7 @@ Need a rule not listed here: `okf spec`.
 Prefer `ndx okf` when `ndx` is on PATH. Otherwise `dnx okf`.
 Examples below use `dnx okf`. `ndx okf` takes the same arguments.
 When there's ambiguity between ndx or dnx args and okf args, use `--` to separate them.
-Format rules: `okf spec` (optional `-v 0.2`).
+Format rules: `okf spec` (optional `-v 0.3`).
 Do not fetch the spec over the network. `schema` is the graph JSON Schema for
 `okf.json`, not the format spec.
 
@@ -58,11 +58,11 @@ versions error with the list of bundled ones.
 
 ```bash
 dnx okf spec
-dnx okf -- spec -v 0.2 -o SPEC.md
+dnx okf -- spec -v 0.3 -o SPEC.md
 ```
 
-Graph files carry `"$schema": "https://www.schemastore.org/okf-0.2.json"`
-and `generated: { by: "okf/0.2", at: … }`. That `okf/…` actor is the graph
+Graph files carry `"$schema": "https://www.schemastore.org/okf-0.3.json"`
+and `generated: { by: "okf/0.3", at: … }`. That `okf/…` actor is the graph
 producer only — never use it on a concept.
 
 ## Write
